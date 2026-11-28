@@ -35,22 +35,21 @@ public final class YaplCommands3 {
                   drive.fieldSpeedsSupplier().get(),
                   blueOriginGoal,
                   constraints);
-              try {
-                while (!controller.isFinished()) {
-                  double now = Timer.getTimestamp();
-                  double dt = Math.clamp(now - lastTime, 1e-3, 0.1);
-                  lastTime = now;
-                  drive
-                      .fieldSpeedsConsumer()
-                      .accept(controller.update(drive.poseSupplier().get(), dt));
-                  coroutine.yield();
-                }
-              } finally {
-                if (!controller.isFinished()) {
-                  controller.cancel();
-                }
-                drive.stop();
+              while (!controller.isFinished()) {
+                double now = Timer.getTimestamp();
+                double dt = Math.clamp(now - lastTime, 1e-3, 0.1);
+                lastTime = now;
+                drive
+                    .fieldSpeedsConsumer()
+                    .accept(controller.update(drive.poseSupplier().get(), dt));
+                coroutine.yield();
               }
+              drive.stop();
+            })
+        .whenCanceled(
+            () -> {
+              controller.cancel();
+              drive.stop();
             })
         .named("YAPL.PathfindToPose");
   }
@@ -70,22 +69,21 @@ public final class YaplCommands3 {
             coroutine -> {
               double lastTime = Timer.getTimestamp();
               controller.startDriveToPose(drive.poseSupplier().get(), blueOriginGoal, constraints);
-              try {
-                while (!controller.isFinished()) {
-                  double now = Timer.getTimestamp();
-                  double dt = Math.clamp(now - lastTime, 1e-3, 0.1);
-                  lastTime = now;
-                  drive
-                      .fieldSpeedsConsumer()
-                      .accept(controller.update(drive.poseSupplier().get(), dt));
-                  coroutine.yield();
-                }
-              } finally {
-                if (!controller.isFinished()) {
-                  controller.cancel();
-                }
-                drive.stop();
+              while (!controller.isFinished()) {
+                double now = Timer.getTimestamp();
+                double dt = Math.clamp(now - lastTime, 1e-3, 0.1);
+                lastTime = now;
+                drive
+                    .fieldSpeedsConsumer()
+                    .accept(controller.update(drive.poseSupplier().get(), dt));
+                coroutine.yield();
               }
+              drive.stop();
+            })
+        .whenCanceled(
+            () -> {
+              controller.cancel();
+              drive.stop();
             })
         .named("YAPL.DriveToPose");
   }

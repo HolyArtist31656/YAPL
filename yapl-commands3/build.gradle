@@ -6,3 +6,12 @@ dependencies {
     api "org.wpilib:commandsv3-java:${rootProject.ext.wpilibVersion}"
     implementation wpi.java.deps.wpilib()
 }
+
+tasks.named('test') {
+    jvmArgs '--add-opens=java.base/jdk.internal.vm=ALL-UNNAMED',
+            '--add-exports=java.base/jdk.internal.vm=ALL-UNNAMED',
+            '--enable-native-access=ALL-UNNAMED'
+    testLogging {
+        showStandardStreams = true
+    }
+}
