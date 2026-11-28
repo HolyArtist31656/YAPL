@@ -1,0 +1,26 @@
+name: YAPL CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 25 (Adoptium)
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+          cache: 'gradle'
+
+      - name: Build, format check, test, and Javadoc
+        run: |
+          chmod +x gradlew
+          ./gradlew spotlessCheck build test javadoc

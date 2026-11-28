@@ -1,0 +1,13 @@
+pluginManagement {
+    repositories {
+        mavenLocal()
+        gradlePluginPortal()
+        maven {
+            name = "WPILib"
+            url = "https://frcmaven.wpi.edu/artifactory/development"
+        }
+    }
+}
+
+rootProject.name = 'YAPL'
+include 'yapl-core', 'yapl-commands2', 'yapl-commands3'

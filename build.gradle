@@ -1,0 +1,93 @@
+// Copyright (c) 2026 Nathan Moe / Yet Another Pathing Library
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+plugins {
+    id 'org.wpilib.WPILibRepositoriesPlugin' version '2027.0.0' apply false
+    id 'org.wpilib.GradleRIO' version '2027.0.0-alpha-8' apply false
+    id 'com.diffplug.spotless' version '8.0.0'
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext.wpilibVersion = "2027.0.0-alpha-8"
+ext.pubVersion = System.getenv("releaseVersion") ?: System.getenv("releaseName") ?: "2027.0.0-alpha1"
+
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'maven-publish'
+    apply plugin: 'org.wpilib.WPILibRepositoriesPlugin'
+    apply plugin: 'org.wpilib.GradleRIO'
+
+    group = 'yapl'
+    version = rootProject.ext.pubVersion
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+        withSourcesJar()
+        withJavadocJar()
+    }
+
+    repositories {
+        mavenCentral()
+        maven {
+            name = "YASS"
+            url = "https://cdn.yassrobotics.com/"
+        }
+    }
+
+    wpilibRepositories.use2027Repos()
+    wpilibRepositories.addAllReleaseRepositories(project)
+    wpilibRepositories.addAllDevelopmentRepositories(project)
+
+    dependencies {
+        api "org.wpilib.wpimath:wpimath-java:${rootProject.ext.wpilibVersion}"
+        api "org.wpilib.wpiunits:wpiunits-java:${rootProject.ext.wpilibVersion}"
+        api "org.wpilib.ntcore:ntcore-java:${rootProject.ext.wpilibVersion}"
+        api "org.wpilib.datalog:datalog-java:${rootProject.ext.wpilibVersion}"
+        api "org.wpilib.wpiutil:wpiutil-java:${rootProject.ext.wpilibVersion}"
+        api "org.wpilib.hal:hal-java:${rootProject.ext.wpilibVersion}"
+
+        testImplementation wpi.java.deps.wpilib()
+        testRuntimeOnly wpi.java.deps.wpilibJniDebug(wpi.platforms.desktop)
+        testImplementation platform('org.junit:junit-bom:5.11.4')
+        testImplementation 'org.junit.jupiter:junit-jupiter-api'
+        testImplementation 'org.junit.jupiter:junit-jupiter-params'
+        testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        maxHeapSize = '512m'
+        testLogging {
+            events "passed", "skipped", "failed"
+        }
+    }
+
+    tasks.withType(Javadoc).configureEach {
+        options.encoding = 'UTF-8'
+        options.addStringOption('Xdoclint:none', '-quiet')
+    }
+
+    publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                from components.java
+            }
+        }
+    }
+}
+
+spotless {
+    java {
+        target 'yapl-*/src/**/*.java'
+        googleJavaFormat('1.28.0').skipJavadocFormatting()
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}

@@ -1,0 +1,12 @@
+build/
+.gradle/
+bin/
+out/
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+logs/
+*.wpilog
