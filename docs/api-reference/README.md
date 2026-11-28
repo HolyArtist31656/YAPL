@@ -1,13 +1,13 @@
-# API Reference
+---
+icon: code
+---
 
-## Packages
-- `yapl.core`: `YaplMotionController`, `DriveInterface`, `MotionConstraints`, `AllianceFlipper`
-- `yapl.core.nav`: `NavGrid`, `NavGridJsonLoader`, `Pathfinder`, `BitSetThetaStarPathfinder`
-- `yapl.core.control`: `PolylineFollower`, `PolarDriveToPose`
-- `yapl.core.safety`: `CbfObstacleFilter`
-- `yapl.core.trajectory`: `TrajectorySample`, `TrajectorySource`, `ExternalTrajectoryAdapters`
-- `yapl.core.telemetry`: `YaplTelemetry`
-- `yapl.commands2`: `YaplCommands2`
-- `yapl.commands3`: `YaplCommands3`
+# YAPL API Reference
 
-Generate full HTML Javadoc locally with `./gradlew javadoc`.
+| Module | Key Public Classes |
+| --- | --- |
+| `yapl-core` | `YaplMotionController`, `DriveInterface`, `MotionConstraints`, `AllianceFlipper`, `NavGrid`, `NavGridJsonLoader`, `BitSetThetaStarPathfinder`, `PolylineFollower`, `PolarDriveToPose`, `CbfObstacleFilter`, `ExternalTrajectoryAdapters`, `YaplTelemetry` |
+| `yapl-commands3` | `YaplCommands3` (`pathfindToPose`, `driveToPose` with `.whenCanceled(...)` safety) |
+| `yapl-commands2` | `YaplCommands2` (`pathfindToPose`, `driveToPose`) |
+
+Full Javadoc is published on [HolyArtist31656/YAPL](https://github.com/HolyArtist31656/YAPL).

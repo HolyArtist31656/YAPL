@@ -1,6 +1,12 @@
+---
+icon: clock-rotate-left
+---
+
 # Changelog
 
-## v2027.0.0-alpha1 (2026-11-27)
-- Initial 3-module YASS-style architecture (`yapl-core`, `yapl-commands2`, `yapl-commands3`) targeting WPILib `2027.0.0-alpha-8` and Java 25.
-- Added `NavGridJsonLoader` (PathPlanner `navgrid.json` + YACS obstacle rects), `TrajectorySource` & `ExternalTrajectoryAdapters`, optional WPILib `DataLog` struct logging on `YaplTelemetry`, split vendordep manifests with v2/v3 `conflictsWith`, and `.whenCanceled(...)` coroutine safety in `YaplCommands3`.
-- Verified 12/12 JUnit 5 + seeded fuzz tests passing in CI.
+## `v2027.0.0-alpha1` (November 2026)
+
+* Initial WPILib `2027.0.0-alpha-8` (Java 25) release with zero external dependencies.
+* Added `YaplMotionController` pure-FSM, `BitSetThetaStarPathfinder`, `PolylineFollower`, `PolarDriveToPose`, and `CbfObstacleFilter`.
+* Added `NavGridJsonLoader`, `ExternalTrajectoryAdapters` (Choreo & Blue-origin wrappers), and `YaplTelemetry` WPILib DataLog struct logging.
+* Shipped split vendordeps (`yapl-core`, `yapl-commands2`, `yapl-commands3`) with Commands v3 `.whenCanceled(...)` cancellation safety.
