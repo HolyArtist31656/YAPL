@@ -27,3 +27,5 @@
 ## Reference
 
 * [Configuration, Telemetry & Troubleshooting](reference/configuration-and-telemetry.md)
+
+* [Coupled Accel Limiter, Path Cache & Auto Handoff](guides/coupled-accel-and-path-cache.md)
