@@ -1,0 +1,32 @@
+{
+  "fileName": "yapl_commands3.json",
+  "name": "Yet Another Pathing Library (Commands v3)",
+  "version": "2027.0.0-alpha1",
+  "frcYear": "2027",
+  "uuid": "7e1b9a20-4c6f-4d1e-9a81-3b7c0f2d1003",
+  "mavenUrls": [
+    "https://cdn.yassrobotics.com/"
+  ],
+  "jsonUrl": "https://cdn.yassrobotics.com/yapl_commands3.json",
+  "conflictsWith": [
+    {
+      "uuid": "7e1b9a20-4c6f-4d1e-9a81-3b7c0f2d1002",
+      "errorMessage": "Cannot install both YAPL Commands v3 and YAPL Commands v2 in the same robot project.",
+      "offlineFileName": "yapl_commands2.json"
+    }
+  ],
+  "javaDependencies": [
+    {
+      "groupId": "yapl",
+      "artifactId": "yapl-core",
+      "version": "2027.0.0-alpha1"
+    },
+    {
+      "groupId": "yapl",
+      "artifactId": "yapl-commands3",
+      "version": "2027.0.0-alpha1"
+    }
+  ],
+  "jniDependencies": [],
+  "cppDependencies": []
+}

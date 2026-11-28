@@ -36,6 +36,20 @@ public final class NavGrid {
     this.dynamicBlocked = new BitSet(cols * rows);
   }
 
+  public void setStaticCell(int col, int row, boolean blocked) {
+    if (col < 0 || col >= cols || row < 0 || row >= rows) {
+      return;
+    }
+    staticBlocked.set(row * cols + col, blocked);
+  }
+
+  public boolean isStaticBlocked(int col, int row) {
+    if (col < 0 || col >= cols || row < 0 || row >= rows) {
+      return true;
+    }
+    return staticBlocked.get(row * cols + col);
+  }
+
   public void addStaticRect(
       double minX, double minY, double maxX, double maxY, double inflationMeters) {
     double pad = Math.max(0.0, inflationMeters);

@@ -52,13 +52,15 @@ subprojects {
         api "org.wpilib.hal:hal-java:${rootProject.ext.wpilibVersion}"
 
         testImplementation wpi.java.deps.wpilib()
-        testRuntimeOnly wpi.java.deps.wpilibJniDebug(wpi.platforms.desktop)
+        nativeRelease wpi.java.deps.wpilibJniRelease(wpi.platforms.desktop)
         testImplementation platform('org.junit:junit-bom:5.11.4')
         testImplementation 'org.junit.jupiter:junit-jupiter-api'
         testImplementation 'org.junit.jupiter:junit-jupiter-params'
         testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
+
+    wpi.java.configureTestTasks(test)
 
     tasks.withType(Test).configureEach {
         useJUnitPlatform()
