@@ -19,7 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 final class NavGridJsonLoaderTest {
 
   @Test
-  void loadsPathPlannerBooleanMatrixAndYacsObstacleRects(@TempDir Path tempDir) throws IOException {
+  void loadsYaplBooleanMatrixAndYacsObstacleRects(@TempDir Path tempDir) throws IOException {
     String json =
         """
         {
