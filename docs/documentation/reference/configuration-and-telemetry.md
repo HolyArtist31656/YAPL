@@ -1,55 +1,43 @@
----
-icon: sliders
-description: >-
-  Complete reference of YAPL configuration defaults, NT4 and DataLog telemetry keys,
-  and master troubleshooting table.
----
+# Configuration and Telemetry
 
-# Configuration, Telemetry & Troubleshooting
+Reference for YAPL's robot configuration, dynamic path follower settings, and telemetry keys.
 
-Quick lookup for YAPL's default limits, **NT4** (NetworkTables 4) / **DataLog** (`.wpilog`) telemetry keys, and common symptoms on **SystemCore** and desktop simulation.
+{% hint style="info" %}
+**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+{% endhint %}
 
-## `MotionConstraints.defaultSwerve()` Reference
+## [`YaplUniversalConfig`](../../api-reference/packages/yapl-core-config.md)
 
-| Parameter | Default | Units | Meaning |
-| --- | --- | --- | --- |
-| Max translation speed | `4.5` | `m/s` | Ceiling on linear chassis velocity |
-| Max translation accel | `6.0` | `m/s^2` | Ceiling on linear chassis acceleration |
-| Max angular speed | `2 * pi` | `rad/s` | Ceiling on chassis spin rate (`omega`) |
-| Position tolerance | `0.05` | `m` | Distance error considered arrived |
-| Heading tolerance | `0.05` | `rad` (~2.9 deg) | Angle error considered arrived |
+Single source of truth for your robot's physical dimensions, swerve geometry, motion limits, and PID gains.
 
-## `YaplTelemetry` NT4 & DataLog Keys
+* **`builder()`:** Declare all robot physical and motion parameters directly in Java.
+* **`builderFromYagsl(Path swerveDir)` (`throws IOException`):** Auto-imports module locations, wheel radius, gearing, mass, and limits from a YAGSL `deploy/swerve/` directory.
+* **`builderFromYams(Object yamsSwerveDriveConfig)`:** Auto-imports swerve geometry and PID gains from YAMS.
+* **`builderFromCtre(Object fl, Object fr, Object bl, Object br)`:** Auto-imports swerve module constants from CTRE Phoenix 6 `TunerConstants`.
+* **`writeYaplConfig(Path outputPath)` (`throws IOException`):** Writes `deploy/yapl/yapl_config.json` for [YAPL Studio](../how-to/use-yapl-studio.md).
 
-When you instantiate [`new YaplTelemetry("YAPL")`](../../api-reference/packages/yapl-core-telemetry.md) (or [`new YaplTelemetry("YAPL", dataLog)`](../../api-reference/packages/yapl-core-telemetry.md)), YAPL publishes:
+## [`DynamicPathFollowerConfig`](../../api-reference/packages/yapl-core-nav.md)
 
-| Key | Type | Units | Description |
-| --- | --- | --- | --- |
-| `YAPL/CurrentPose` | `Pose2d` struct | `m`, `rad` | Measured robot pose passed into `publish(...)` |
-| `YAPL/ActiveGoal` | `Pose2d` struct | `m`, `rad` | Active goal pose (flipped for Red when applicable) |
-| `YAPL/State` | `String` | enum name | Current [`YaplMotionController.MotionState`](../../api-reference/packages/yapl-core.md) |
-| `YAPL/CrossTrackErrorMeters` | `double` | `m` | Perpendicular distance from the active polyline leg |
+Controls corridor bypass locking (hysteresis so the robot doesn't wobble left/right around an obstacle), goal deceleration, and soft-yield CBF settings in [`DynamicPathFollower`](../../api-reference/packages/yapl-core-nav.md).
 
-## Troubleshooting
+* **`bypassCommitSec` (default `1.6`):** Seconds to stay committed to the chosen left/right bypass side around an opponent.
+* **`goalDriftReplanMeters` (default `0.85`):** Goal movement threshold that triggers a fresh Theta* replan.
+* **`blockingCorridorRadiusMeters` (default `0.95`):** Corridor width checked for blocking obstacles ahead of the robot.
+* **`finalSlowdownRadiusMeters` (default `0.65`) / `goalToleranceMeters` (default `0.16`):** Deceleration ramp radius and arrival tolerance.
+* **`cbfObstacleRadiusMeters` (default `0.42`) / `cbfMaxClosingSpeedMps` (default `1.4`) / `cbfSlackMeters` (default `0.04`) / `enableCbfFilter` (default `true`):** Soft-yield safety filter tuning.
 
-| Symptom | Likely Cause | Fix |
-| --- | --- | --- |
-| Robot moves opposite to intended direction | Field-relative vs. robot-relative frame mismatch or inverted gyro | Verify [`DriveInterface`](../../api-reference/packages/yapl-core.md) expects robot-relative `ChassisVelocities` and CCW rotation is positive. |
-| `startPathfindToPose` enters `FAULT` immediately | Start or goal pose is inside an inflated [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) cell | Inspect the inflated grid in AdvantageScope or reduce inflation margin slightly. |
-| Jerky transition right before the goal | Custom controller skipped [`PolarDriveToPose.seedVelocity(...)`](../../api-reference/packages/yapl-core-control.md) | Let [`YaplMotionController`](../../api-reference/packages/yapl-core.md) manage the handoff automatically; it seeds velocity on every transition. |
-| Robot stalls pinned against a wall without timing out | Only checking position tolerance instead of both position and heading progress | YAPL requires both position and heading progress to reset its stall timer cleanly. |
-| [`checkYaplConfigSync`](../../documentation/how-to/testing-and-ci-invariants.md) fails in CI | external path generators `settings.json` or external trajectory generators `*.chor` was edited outside Java | Update [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md) and call [`YaplUnifiedSetup.syncDeployConfigs(...)`](../../api-reference/packages/yapl-core-config.md). |
+## [`DynamicAvoidanceConfig`](../../api-reference/packages/yapl-core-nav.md)
 
-## Universal Config, Swerve Importers, & Per-Library Overrides
+Controls replan rate limiting and anti-stall escape recovery when an opponent pins the robot.
 
-| Class / Method | Purpose | API Reference |
-| --- | --- | --- |
-| `YaplUniversalConfig.builder()` | Standalone hardcoded Java config with missing-field readiness report | [`yapl.core.config`](../../api-reference/packages/yapl-core-config.md) |
-| `YaplUniversalConfig.builderFromYagsl(Path)` | Pulls wheel radius, gearing, current limit, module offsets, and motor type from `deploy/swerve/` | [`YagslConfigImporter`](../../api-reference/packages/yapl-core-config.md) |
-| `YaplUniversalConfig.builderFromYams(Object)` | Extracts swerve geometry, limits, and PIDs from YAMS `SwerveDriveConfig` (zero-dependency reflection) | [`YamsSwerveConfigImporter`](../../api-reference/packages/yapl-core-config.md) |
-| `YaplUniversalConfig.builderFromCtre(fl, fr, bl, br)` | Extracts geometry, gearing, slip current, and 12 V speed from CTRE `TunerConstants` | [`CtreSwerveConfigImporter`](../../api-reference/packages/yapl-core-config.md) |
-| `YaplConfigOverride` | Composable per-library absolute overrides and relative speed/accel scalers | [`YaplConfigOverride`](../../api-reference/packages/yapl-core-config.md) |
-| `external polyline plannersConfigSync` | Read-modify-write verification and auto-fix for `autos/config.json` and `autos/project.json` | [`external polyline plannersConfigSync`](../../api-reference/packages/yapl-core-config.md) |
-| `YaplConfigDriftChecker.syncDeployDirectory(...)` | Auto-fixes drifted external path generators, external polyline planners, and external trajectory generators GUI files against each tool's effective config | [`YaplConfigDriftChecker`](../../api-reference/packages/yapl-core-config.md) |
+* **`replanCooldownSec` (default `0.25`):** Minimum seconds between dynamic Theta* replans.
+* **`stuckWindowSec` (default `0.90`) / `minProgressMeters` (default `0.35`):** Progress thresholds used to detect a pinned robot.
+* **`escapeDurationSec` (default `0.75`):** Duration of the anti-stall escape maneuver.
 
-> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.
+## [`YaplTelemetry`](../../api-reference/packages/yapl-core-telemetry.md)
+
+Publishes lightweight NetworkTables 4 and WPILOG signals for AdvantageScope via `publish(currentPose, activeGoal, state, crossTrackErrorMeters)`:
+
+* **`YAPL/ActiveGoal`:** Active target `Pose2d`.
+* **`YAPL/CrossTrackErrorMeters`:** Perpendicular distance from the planned polyline in meters.
+* **`YAPL/State`:** Current `MotionState` (`IDLE`, `FOLLOWING_POLYLINE`, `CLOSE_IN_ALIGN`, `FINISHED`, `FAULT`).

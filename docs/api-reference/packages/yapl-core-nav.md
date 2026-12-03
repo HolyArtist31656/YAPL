@@ -1,42 +1,43 @@
 # `yapl.core.nav`
 
-2D obstacle grids, BitSet Theta* any-angle pathfinding, LRU path caching, and live disabled-robot obstacle promotion. See [How do I load a field NavGrid from JSON?](../../documentation/how-to/load-navgrid-json.md).
+Flat-`BitSet` occupancy grids, any-angle Theta* pathfinding, bounded caching, and stateful dynamic path following (`yapl-core`).
+
+{% hint style="info" %}
+**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+{% endhint %}
 
 ## `NavGrid`
 
-2D boolean occupancy grid separating permanent static walls from temporary dynamic obstacles:
+Compact 2D occupancy grid supporting static obstacle inflation, narrow-gap sealing, walkable snapping, and fast dynamic circle stamping.
 
-* `NavGrid(double fieldLengthMeters, double fieldWidthMeters, double cellSizeMeters)`
-* `setStaticCell(int col, int row, boolean blocked)` / `addStaticRect(...)`
-* `clearDynamicObstacles()` / `addDynamicCircle(Translation2d center, double radiusMeters)`
-* `isStaticBlocked(col, row)` / `isBlocked(col, row)`
-* Coordinate helpers: `worldToCol(x)`, `worldToRow(y)`, `clampCol(col)`, `clampRow(row)`, `colToWorldX(col)`, `rowToWorldY(row)`
-* Dimensions: `getCols()`, `getRows()`, `getCellSizeMeters()`, `getFieldLengthMeters()`, `getFieldWidthMeters()`.
+* `NavGrid(double fieldLengthMeters, double fieldWidthMeters, double cellSizeMeters)`: Legacy `BLUE_WALL` constructor covering `[0, L] x [0, W]`.
+* `NavGrid(double fieldLengthMeters, double fieldWidthMeters, double cellSizeMeters, FieldCoordinateSystem coordinateSystem)`: Coordinate-aware constructor supporting `CENTER_RED` (`[-L/2, +L/2] x [-W/2, +W/2]`) and `BLUE_WALL`.
+* `void addStaticRect(double minX, double minY, double maxX, double maxY, double inflationMeters)`: Stamps an inflated static obstacle rectangle.
+* `int sealNarrowGaps(double minRobotWidthMeters)`: Seals impassable pockets narrower than your robot and returns the sealed cell count.
+* `void addDynamicCircle(Translation2d center, double radiusMeters)` / `void clearDynamicObstacles()`: Stamps or clears live opponent circles each tick.
+* `Optional<Translation2d> snapToNearestWalkable(Translation2d point)` / `snapToNearestWalkable(Translation2d point, boolean ignoreDynamic)`: Snaps a blocked point to the nearest free cell.
+* `FieldCoordinateSystem getCoordinateSystem()` / `double getOriginXMeters()` / `double getOriginYMeters()`: Returns coordinate frame and grid origin offset.
 
-## `NavGridJsonLoader`
+## `BitSetThetaStarPathfinder`
 
-* `NavGridJsonLoader.fromPath(Path path)` / `NavGridJsonLoader.fromString(String json)`: Zero-dependency JSON loader supporting external path generators and YAPL `navgrid.json` files.
+Any-angle Theta* pathfinder with line-of-sight smoothing over `NavGrid` (`List<Translation2d> findPath(NavGrid grid, Translation2d start, Translation2d goal)`).
 
-## `Pathfinder` & `BitSetThetaStarPathfinder`
+## `DynamicPathFollower` & `DynamicPathFollowerConfig`
 
-* `BitSetThetaStarPathfinder(NavGrid grid)` implementing `Pathfinder`.
-* `warmup()`: Pre-warms JIT compilation at startup.
-* `findPath(Translation2d start, Translation2d goal)`: Returns `Optional<List<Translation2d>>` using corner-safe Bresenham line-of-sight smoothing (checks both orthogonal cells on diagonal steps).
+Stateful high-level follower combining `NavGrid`, `BitSetThetaStarPathfinder`, `DynamicAvoidanceConfig`, and `AttcCbfSafetyFilter` (`ChassisVelocities computeVelocity(...)`). See [Configuration and Telemetry](../../documentation/reference/configuration-and-telemetry.md) for all config fields.
 
-## `BoundedPathCache`
+## `DynamicAvoidanceConfig`
 
-Access-order **LRU** (Least Recently Used) path cache (`DEFAULT_MAX_ENTRIES = 120`, `DEFAULT_TOLERANCE_METERS = 0.8`):
-
-* `BoundedPathCache()` / `BoundedPathCache(int maxEntries, double toleranceMeters)`
-* `setObstacleEpoch(long epoch)`: Invalidates stale entries whenever `NavGrid` obstacles change.
-* `lookup(...)` / `put(...)` / `size()` / `clear()`.
+Configuration record controlling dynamic replanning cooldown (`replanCooldownSec`), stuck detection (`stuckWindowSec`, `minProgressMeters`), and escape duration (`escapeDurationSec`).
 
 ## `DisabledRobotObstaclePromoter`
 
-Promotes confirmed disabled/stalled robots into dynamic `NavGrid` obstacles:
+Promotes confirmed stalled robots into temporary dynamic obstacles stamped into `NavGrid` (`promote(id, position, radius)`, `demote(id)`, `stampIntoNavGrid(NavGrid)`).
 
-* `DisabledRobotObstaclePromoter(double selfRadiusMeters, double safetyMarginMeters)`
-* `promote(...)` / `demote(String robotId)` / `clear()`
-* `stampIntoNavGrid(NavGrid navGrid)` / `promotedObstacles()`.
+## `NavGridJsonLoader`
 
-> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.
+Pure-Java JSON loader for `deploy/yapl/navgrid.json` (`NavGrid fromPath(Path)` and `NavGrid fromString(String)`).
+
+## `BoundedPathCache`
+
+Bounded LRU cache avoiding redundant Theta* solves when start and goal poses remain within tolerance.
